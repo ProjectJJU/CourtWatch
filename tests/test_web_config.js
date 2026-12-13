@@ -11,6 +11,7 @@ assert.strictEqual(config.lookahead_days, 35);
 assert.strictEqual(config.alerts_enabled, true);
 assert.strictEqual(config.watches.length, 6);
 assert.strictEqual(config.watches[1].id, 74);
+assert.deepStrictEqual(config.watches[1].weekday_slots, ["06:00-08:00", "20:00-22:00"]);
 assert.strictEqual(config.booking_groups[0].name, "양산종합운동장 실내");
 assert.strictEqual(config.booking_groups[1].id, "stadium-out");
 assert.strictEqual(config.booking_groups[1].name, "양산종합운동장 실외");

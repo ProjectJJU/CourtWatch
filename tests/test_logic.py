@@ -760,13 +760,30 @@ class SiteLayoutTest(unittest.TestCase):
         self.assertEqual(config["booking_groups"][2]["open"], "06:00")
         added = config["watches"][1]
         self.assertEqual(added["id"], 74)
-        self.assertEqual(added["weekday_slots"], ["20:00-22:00"])
+        self.assertEqual(added["weekday_slots"], ["06:00-08:00", "20:00-22:00"])
         self.assertEqual(added["sunday_slots"], [])
         self.assertEqual(config["watches"][0]["weekday_slots"], indoor_slots)
         self.assertEqual(config["watches"][0]["sunday_slots"], sunday)
         added["weekday_slots"] = ["08:00-10:00"]
         self.assertFalse(apply_site_layout(config))
         self.assertEqual(added["weekday_slots"], ["08:00-10:00"])
+
+    def test_morning_slot_is_added_to_the_initial_outdoor_watch_only(self):
+        config = {
+            "booking_groups": [
+                {"id": "stadium-out", "name": "양산종합운동장 실외", "courts": [74]},
+            ],
+            "watches": [
+                {"id": 74, "weekday_slots": ["20:00-22:00"], "saturday_slots": [], "sunday_slots": [], "slots": ["20:00-22:00"]},
+                {"id": 75, "weekday_slots": ["20:00-22:00"], "saturday_slots": [], "sunday_slots": []},
+            ],
+        }
+        self.assertTrue(apply_site_layout(config))
+        self.assertEqual(config["watches"][0]["weekday_slots"], ["06:00-08:00", "20:00-22:00"])
+        self.assertEqual(config["watches"][1]["weekday_slots"], ["20:00-22:00"])
+        config["watches"][0]["weekday_slots"] = ["18:00-20:00", "20:00-22:00"]
+        self.assertFalse(apply_site_layout(config))
+        self.assertEqual(config["watches"][0]["weekday_slots"], ["18:00-20:00", "20:00-22:00"])
 
 
 if __name__ == "__main__":

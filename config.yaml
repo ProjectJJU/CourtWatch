@@ -51,8 +51,8 @@ watches:
     open: "06:00"
     close: "22:00"
     weekdays: [0, 1, 2, 3, 4]
-    slots: ["20:00-22:00"]
-    weekday_slots: ["20:00-22:00"]
+    slots: ["06:00-08:00", "20:00-22:00"]
+    weekday_slots: ["06:00-08:00", "20:00-22:00"]
     weekend_slots: []
   - id: 47
     name: "테니스장(3번)(인조잔디)"

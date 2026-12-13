@@ -61,8 +61,8 @@ def _outdoor_watch() -> dict:
         "open": "06:00",
         "close": "22:00",
         "weekdays": [0, 1, 2, 3, 4],
-        "slots": ["20:00-22:00"],
-        "weekday_slots": ["20:00-22:00"],
+        "slots": ["06:00-08:00", "20:00-22:00"],
+        "weekday_slots": ["06:00-08:00", "20:00-22:00"],
         "saturday_slots": [],
         "sunday_slots": [],
         "weekend_slots": [],
@@ -118,10 +118,32 @@ def apply_site_layout(config: dict) -> bool:
         outdoor["courts"] = [*(outdoor.get("courts") or []), OUTDOOR_COURT_ID]
         changed = True
 
-    if _watch_by_id(watches, OUTDOOR_COURT_ID) is None:
+    outdoor_watch = _watch_by_id(watches, OUTDOOR_COURT_ID)
+    if outdoor_watch is None:
         watches.insert(len(watches), _outdoor_watch())
         changed = True
+    elif _add_outdoor_morning(outdoor_watch):
+        changed = True
     return changed
+
+
+def _slot_list(watch: dict, key: str) -> list[str]:
+    return [str(item) for item in watch.get(key) or []]
+
+
+def _add_outdoor_morning(watch: dict) -> bool:
+    """Add 06:00-08:00 only to the initial evening-only outdoor watch."""
+    weekday = _slot_list(watch, "weekday_slots")
+    if "06:00-08:00" in weekday:
+        return False
+    if weekday != ["20:00-22:00"]:
+        return False
+    if _slot_list(watch, "saturday_slots") or _slot_list(watch, "sunday_slots"):
+        return False
+    watch["weekday_slots"] = ["06:00-08:00", "20:00-22:00"]
+    watch["slots"] = ["06:00-08:00", "20:00-22:00"]
+    watch["weekdays"] = [0, 1, 2, 3, 4]
+    return True
 
 
 def ensure_config(data: dict | None) -> dict:
