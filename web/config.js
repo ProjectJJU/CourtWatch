@@ -167,7 +167,7 @@
     return [
       {
         id: "stadium",
-        name: "양산종합운동장",
+        name: "양산종합운동장 실내",
         courts: [73],
         after_days: 2,
         days: 29,
@@ -177,8 +177,18 @@
         closed_slots: STADIUM_CLOSED_SLOTS.map(copyClosedRule),
       },
       {
+        id: "stadium-out",
+        name: "양산종합운동장 실외",
+        courts: [74],
+        after_days: 1,
+        days: 30,
+        release: "09:00",
+        open: "06:00",
+        close: "22:00",
+      },
+      {
         id: "sapryang",
-        name: "삽량체육공원",
+        name: "삽량 실외",
         courts: [47, 64, 66, 67],
         after_days: 1,
         days: 30,

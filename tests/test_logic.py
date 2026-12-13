@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from checker.config_store import ensure_state, load_config, save_config
+from checker.config_store import apply_site_layout, ensure_state, load_config, save_config
 from checker.logic import (
     acknowledge,
     booking_window,
@@ -713,6 +713,60 @@ class SettingsTests(unittest.TestCase):
         self.assertIn('"02:00"', saved)
         self.assertIsInstance(loaded["watches"][0]["id"], int)
         self.assertEqual(loaded["watches"][0]["slots"], ["18:00-20:00"])
+
+
+class SiteLayoutTest(unittest.TestCase):
+    def test_splits_indoor_outdoor_and_keeps_existing_slots(self):
+        indoor_slots = ["18:00-20:00", "20:00-22:00"]
+        sunday = ["10:00-12:00", "18:00-20:00"]
+        config = {
+            "booking_groups": [
+                {
+                    "id": "stadium",
+                    "name": "양산종합운동장",
+                    "courts": [73],
+                    "after_days": 2,
+                    "days": 29,
+                    "closed_slots": [{"weekdays": [6], "slots": ["20:00-22:00"]}],
+                },
+                {"id": "sapryang", "name": "삽량체육공원", "courts": [47, 64], "after_days": 1, "days": 30, "open": "06:00"},
+            ],
+            "watches": [
+                {
+                    "id": 73,
+                    "name": "실내테니스장 시민C코트",
+                    "weekday_slots": indoor_slots,
+                    "sunday_slots": sunday,
+                    "extras": [],
+                }
+            ],
+        }
+        self.assertTrue(apply_site_layout(config))
+        self.assertEqual(
+            [group["id"] for group in config["booking_groups"]],
+            ["stadium", "stadium-out", "sapryang"],
+        )
+        self.assertEqual(config["booking_groups"][0]["name"], "양산종합운동장 실내")
+        self.assertEqual(config["booking_groups"][0]["courts"], [73])
+        self.assertEqual(config["booking_groups"][0]["after_days"], 2)
+        self.assertEqual(config["booking_groups"][0]["closed_slots"][0]["slots"], ["20:00-22:00"])
+        outdoor = config["booking_groups"][1]
+        self.assertEqual(outdoor["name"], "양산종합운동장 실외")
+        self.assertEqual(outdoor["courts"], [74])
+        self.assertEqual(outdoor["after_days"], 1)
+        self.assertEqual(outdoor["days"], 30)
+        self.assertEqual(outdoor["closed_slots"], [])
+        self.assertEqual(config["booking_groups"][2]["name"], "삽량 실외")
+        self.assertEqual(config["booking_groups"][2]["open"], "06:00")
+        added = config["watches"][1]
+        self.assertEqual(added["id"], 74)
+        self.assertEqual(added["weekday_slots"], ["20:00-22:00"])
+        self.assertEqual(added["sunday_slots"], [])
+        self.assertEqual(config["watches"][0]["weekday_slots"], indoor_slots)
+        self.assertEqual(config["watches"][0]["sunday_slots"], sunday)
+        added["weekday_slots"] = ["08:00-10:00"]
+        self.assertFalse(apply_site_layout(config))
+        self.assertEqual(added["weekday_slots"], ["08:00-10:00"])
 
 
 if __name__ == "__main__":

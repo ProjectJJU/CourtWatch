@@ -5,7 +5,7 @@ import os
 import sys
 from pathlib import Path
 
-from checker.config_store import load_config, load_state, save_config, save_state
+from checker.config_store import apply_site_layout, load_config, load_state, save_config, save_state
 from checker.remote_store import StoreError, open_store
 from checker.crawl import CrawlError, crawl_courts
 from checker.logic import (
@@ -56,6 +56,11 @@ def run() -> int:
             config = load_config(CONFIG_PATH)
             store.save_config(config)
         state = store.load_state()
+    if apply_site_layout(config):
+        if store is None:
+            save_config(CONFIG_PATH, config)
+        else:
+            store.save_config(config)
     previous = json.loads(json.dumps(state))
     now = seoul_now()
     config_changed = False

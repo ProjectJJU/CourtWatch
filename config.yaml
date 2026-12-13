@@ -7,7 +7,7 @@ sleep:
 presets: []
 booking_groups:
   - id: stadium
-    name: "양산종합운동장"
+    name: "양산종합운동장 실내"
     courts: [73]
     after_days: 2
     days: 29
@@ -17,8 +17,16 @@ booking_groups:
     closed_slots:
       - weekdays: [6]
         slots: ["18:00-20:00", "20:00-22:00"]
+  - id: stadium-out
+    name: "양산종합운동장 실외"
+    courts: [74]
+    after_days: 1
+    days: 30
+    release: "09:00"
+    open: "06:00"
+    close: "22:00"
   - id: sapryang
-    name: "삽량체육공원"
+    name: "삽량 실외"
     courts: [47, 64, 66, 67]
     after_days: 1
     days: 30
@@ -29,6 +37,16 @@ watches:
   - id: 73
     name: "실내테니스장 시민C코트"
     url: "https://www.yssisul.or.kr/rent/#/73/rent/step1"
+    enabled: true
+    open: "06:00"
+    close: "22:00"
+    weekdays: [0, 1, 2, 3, 4]
+    slots: ["20:00-22:00"]
+    weekday_slots: ["20:00-22:00"]
+    weekend_slots: []
+  - id: 74
+    name: "실외테니스장 시민2코트"
+    url: "https://www.yssisul.or.kr/rent/#/74/rent/step1"
     enabled: true
     open: "06:00"
     close: "22:00"
